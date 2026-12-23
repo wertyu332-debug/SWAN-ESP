@@ -1,0 +1,25 @@
+name: SWANESP
+options:
+  bundleIdPrefix: com.swan
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  SWANESP:
+    type: application
+    platform: iOS
+    sources:
+      - ContentView.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.swan.esp
+        PRODUCT_NAME: SWAN ESP
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SDKROOT: iphoneos
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0"
+        INFOPLIST_KEY_CFBundleDisplayName: SWAN ESP
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
