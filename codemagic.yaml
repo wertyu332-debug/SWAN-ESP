@@ -1,0 +1,54 @@
+workflows:
+  ios-build:
+    name: SWAN ESP iOS Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+      vars:
+        BUNDLE_ID: com.swan.esp
+
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+
+      - name: Generate Xcode project
+        script: xcodegen generate --spec project.yml
+
+      - name: Build iOS app
+        script: |
+          set -euo pipefail
+
+          xcodebuild \
+            -project SWANESP.xcodeproj \
+            -scheme SWANESP \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+
+          PRODUCTS="build/Build/Products/Release-iphoneos"
+          IPA_DIR="build/ios/ipa"
+          APP_PATH="$(find "$PRODUCTS" -maxdepth 1 -type d -name '*.app' -print -quit)"
+
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: No .app bundle found in $PRODUCTS"
+            ls -la "$PRODUCTS"
+            exit 1
+          fi
+
+          mkdir -p "$IPA_DIR/Payload"
+          ditto "$APP_PATH" "$IPA_DIR/Payload/$(basename "$APP_PATH")"
+          cd "$IPA_DIR"
+          /usr/bin/zip -r -X SWAN-ESP-unsigned.ipa Payload
+
+    artifacts:
+      - build/ios/ipa/*.ipa
